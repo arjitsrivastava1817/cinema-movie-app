@@ -1,0 +1,126 @@
+{
+  "theme": "Dynamic Multi-Theme (Cinematic Dark, Minimal Light, Retro)",
+  "archetype": "Hybrid (Archetype 5 for Dark, Archetype 4 for Light, Archetype 1/7 mix for Retro)",
+  "domain": "Movie Recommender Web App (Content-rich discovery)",
+  "typography": {
+    "strategy": "CSS variable driven font families based on active theme class.",
+    "cinematic_dark": {
+      "headings": "'Bebas Neue', 'Anton', sans-serif",
+      "body": "'Inter', sans-serif",
+      "description": "High impact, condensed, dramatic typography."
+    },
+    "minimal_light": {
+      "headings": "'Playfair Display', 'Cormorant Garamond', serif",
+      "body": "'Inter', 'Work Sans', sans-serif",
+      "description": "Editorial, elegant, lots of whitespace, magazine feel."
+    },
+    "retro": {
+      "headings": "'Righteous', 'Limelight', display",
+      "body": "'Courier Prime', 'Space Mono', monospace",
+      "description": "Nostalgic 70s/80s theater marquee vibe."
+    },
+    "general_rules": [
+      "Headings (Size > 32px) MUST use tight letter spacing (tracking-tight) in Cinematic and Minimal.",
+      "Never center paragraphs. Align left for readability.",
+      "Scale: H1 max text-5xl/text-6xl, body text-base/text-sm."
+    ]
+  },
+  "colors": {
+    "strategy": "Use CSS variables mapped to Tailwind configuration (e.g. bg-background, text-foreground, bg-primary).",
+    "cinematic_dark": {
+      "background": "#0A0A0A",
+      "surface": "#141414",
+      "surface_hover": "#1F1F1F",
+      "primary": "#E50914",
+      "text": "#FFFFFF",
+      "muted": "#A3A3A3",
+      "border": "#262626"
+    },
+    "minimal_light": {
+      "background": "#FFFFFF",
+      "surface": "#F5F5F5",
+      "surface_hover": "#E5E5E5",
+      "primary": "#000000",
+      "text": "#171717",
+      "muted": "#737373",
+      "border": "#E5E5E5"
+    },
+    "retro": {
+      "background": "#F4ECD8",
+      "surface": "#E8D8B0",
+      "surface_hover": "#DCC794",
+      "primary": "#D9534F",
+      "text": "#2C1E16",
+      "muted": "#7A5E4E",
+      "border": "#C4A47C"
+    }
+  },
+  "visual_enhancers": {
+    "cinematic_dark": "Subtle grain texture over background. Heavy vignettes on edges. No heavy borders on posters, just optical shadows (shadow-2xl).",
+    "minimal_light": "High whitespace. Optical clarity. Sharp 1px borders (border-border). No heavy drop shadows. Crisp.",
+    "retro": "Warm tinted shadows. Scanlines or subtle noise. Marquee-style dashed borders or thick strokes. Vintage warmth.",
+    "universal": [
+      "Hero image overlay max bg-black/50 or a gradient overlay for text readability.",
+      "Poster hover states should slightly scale up (scale-105) and reveal extra info gracefully.",
+      "Never use full transparency on headers. Use glassmorphism or solid backgrounds."
+    ]
+  },
+  "component_usage": {
+    "buttons": "Shadcn UI Buttons but heavily themed via CSS vars. Primary buttons use the theme's 'primary' color with contrasting text.",
+    "cards": "Movie Posters should act as cards. Cardless design preferred in Minimal. Distinct border in Retro. Shadow-only in Cinematic.",
+    "inputs": "Shadcn Input, Select, and Dialog for Search, Filter, and Settings.",
+    "navigation": "Sticky top bar with glassmorphism or solid bg. Needs Logo, Search Bar, Watchlist Link, Profile/Login button.",
+    "tags": "Genre tags should use pill shapes (rounded-full) with subtle surface background and text-xs."
+  },
+  "layout_and_grids": {
+    "grid_system": "Bento-style or dense Masonry for movie discovery. grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 md:gap-6.",
+    "hero_section": "Movie of the day/week prominently displayed. 80vh height with gradient fade to bottom. col-span-full.",
+    "spacing": "Generous spacing for Minimal Light (py-24). Dense spacing for Cinematic (py-12).",
+    "alignment": "Mobile-first responsive. Ensure grid items maintain aspect ratio (e.g., aspect-[2/3] for movie posters)."
+  },
+  "motion_interactions": {
+    "hover": "Movie posters must translate-y-1 and scale-105 on hover with smooth 300ms ease transition.",
+    "transitions": "Theme switching MUST be smooth. Ensure transition-colors duration-500 is applied to the root body or layout wrapper.",
+    "loading": "Use skeleton loaders for posters mimicking the 2:3 aspect ratio."
+  },
+  "accessibility": {
+    "contrast": "Ensure primary text over background meets 4.5:1 ratio across all three themes.",
+    "focus": "focus:ring-2 focus:ring-primary focus:ring-offset-2 across all interactive elements.",
+    "testing": "All interactive and key informational elements MUST include a `data-testid` attribute (e.g., data-testid='movie-card', data-testid='theme-switch-btn')."
+  },
+  "image_urls": {
+    "hero_backgrounds": [
+      {
+        "url": "https://images.unsplash.com/photo-1626814026160-2237a95fc5a0?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NTYxODh8MHwxfHNlYXJjaHwxfHxjaW5lbWF0aWMlMjBtb3ZpZSUyMHBvc3RlcnxlbnwwfHx8fDE3ODMxMTAxMDZ8MA&ixlib=rb-4.1.0&q=85",
+        "description": "Dramatic mood for cinematic hero overlay.",
+        "category": "hero_background"
+      },
+      {
+        "url": "https://images.pexels.com/photos/19853619/pexels-photo-19853619.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+        "description": "Art Deco cinema facade for retro theme backdrop or login screen.",
+        "category": "login_background"
+      }
+    ],
+    "placeholder_posters": [
+      {
+        "url": "https://images.unsplash.com/photo-1572188863110-46d457c9234d?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NTYxODh8MHwxfHNlYXJjaHwyfHxjaW5lbWF0aWMlMjBtb3ZpZSUyMHBvc3RlcnxlbnwwfHx8fDE3ODMxMTAxMDZ8MA&ixlib=rb-4.1.0&q=85",
+        "description": "Assorted movie posters fallback.",
+        "category": "poster_fallback"
+      }
+    ]
+  },
+  "instructions_to_main_agent": [
+    "You are building a React.js application using Tailwind CSS and Shadcn UI. Files are .js, NOT .tsx.",
+    "Set up Tailwind configuration to support dynamic themes using CSS variables in index.css.",
+    "Provide theme switching logic via React Context or Zustand, toggling classes ('theme-cinematic', 'theme-minimal', 'theme-retro') on the <html> or <body> tag.",
+    "Load necessary Google Fonts for all themes (Bebas Neue, Inter, Playfair Display, Righteous, Courier Prime) via index.html or index.css imports.",
+    "In index.css, define :root (defaults to Cinematic), .theme-minimal, and .theme-retro mapped to standard Tailwind colors (e.g. --bg-color, --primary-color, --text-color). Modify tailwind.config.js to use these CSS variables.",
+    "Movie lists must be highly visual grid layouts using aspect-[2/3] for standard movie poster dimensions.",
+    "Integrate Google Sign-In as requested. Build a personalized Watchlist page that reads from the authenticated user's state.",
+    "Include a Search and Filter section (Genre, Actor, Keyword) integrated smoothly into the UI above the grid.",
+    "Ensure the layout relies entirely on Tailwind utilities rather than custom CSS aside from the theme variables.",
+    "Implement Shadcn UI components for dropdowns, select, buttons, and dialogs. Strip out 'Vercel-look' default styling and adapt to the active theme.",
+    "CRITICAL: Add `data-testid` to all interactive components (buttons, links, search input, movie cards, theme toggles, watchlist icons) for testing.",
+    "Use standard fetch to TMDB APIs or the full MovieLens dataset. If using dummy data initially, ensure it mimics standard TMDB API JSON structures."
+  ]
+}
