@@ -1,0 +1,26 @@
+# Render Blueprint — one-click deploy for CINEMA backend
+# See https://render.com/docs/blueprint-spec
+services:
+  - type: web
+    name: cinema-api
+    runtime: python
+    rootDir: backend
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn server:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/
+    envVars:
+      - key: MONGO_URL
+        sync: false          # Paste your MongoDB Atlas connection string in dashboard
+      - key: DB_NAME
+        value: cinema
+      - key: TMDB_API_KEY
+        sync: false          # Paste your TMDB v3 API key in dashboard
+      - key: GOOGLE_CLIENT_ID
+        sync: false          # Paste from Google Cloud Console
+      - key: GOOGLE_CLIENT_SECRET
+        sync: false          # Paste from Google Cloud Console
+      - key: CORS_ORIGINS
+        sync: false          # e.g. https://your-frontend.vercel.app
+      - key: PYTHON_VERSION
+        value: "3.11"

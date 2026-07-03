@@ -11,6 +11,9 @@ from pydantic import BaseModel, Field
 from typing import List, Optional
 from datetime import datetime, timezone, timedelta
 
+from google.oauth2 import id_token
+from google.auth.transport import requests as grequests
+
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
 
@@ -21,7 +24,7 @@ db = client[os.environ['DB_NAME']]
 TMDB_API_KEY = os.environ.get('TMDB_API_KEY', '')
 TMDB_BASE = "https://api.themoviedb.org/3"
 TMDB_IMG = "https://image.tmdb.org/t/p"
-EMERGENT_AUTH = "https://demobackend.emergentagent.com/auth/v1/env/oauth/session-data"
+GOOGLE_CLIENT_ID = os.environ.get('GOOGLE_CLIENT_ID', '')
 
 app = FastAPI()
 api_router = APIRouter(prefix="/api")
@@ -31,8 +34,8 @@ logger = logging.getLogger(__name__)
 
 
 # ---------- Models ----------
-class SessionRequest(BaseModel):
-    session_id: str
+class GoogleAuthPayload(BaseModel):
+    credential: str  # Google ID token (JWT) from frontend @react-oauth/google
 
 
 class User(BaseModel):
@@ -88,18 +91,27 @@ async def require_user(request: Request, authorization: Optional[str] = Header(N
 
 
 # ---------- Auth Endpoints ----------
-@api_router.post("/auth/session")
-async def create_session(payload: SessionRequest, response: Response):
-    # REMINDER: DO NOT HARDCODE THE URL, OR ADD ANY FALLBACKS OR REDIRECT URLS, THIS BREAKS THE AUTH
-    async with httpx.AsyncClient(timeout=15) as hc:
-        r = await hc.get(EMERGENT_AUTH, headers={"X-Session-ID": payload.session_id})
-    if r.status_code != 200:
-        raise HTTPException(status_code=401, detail="Invalid session")
-    data = r.json()
-    email = data["email"]
-    name = data.get("name", email.split("@")[0])
-    picture = data.get("picture")
-    session_token = data["session_token"]
+# REMINDER: DO NOT HARDCODE THE URL, OR ADD ANY FALLBACKS OR REDIRECT URLS, THIS BREAKS THE AUTH
+@api_router.post("/auth/google")
+async def google_auth(payload: GoogleAuthPayload, response: Response):
+    """Verify Google ID token, create/update user, issue session cookie."""
+    if not GOOGLE_CLIENT_ID:
+        raise HTTPException(status_code=500, detail="Google OAuth not configured")
+    try:
+        info = id_token.verify_oauth2_token(
+            payload.credential,
+            grequests.Request(),
+            GOOGLE_CLIENT_ID,
+        )
+    except ValueError as e:
+        logger.warning(f"Google token verification failed: {e}")
+        raise HTTPException(status_code=401, detail="Invalid Google token")
+
+    email = info.get("email")
+    if not email:
+        raise HTTPException(status_code=400, detail="No email in token")
+    name = info.get("name") or email.split("@")[0]
+    picture = info.get("picture")
 
     existing = await db.users.find_one({"email": email}, {"_id": 0})
     if existing:
@@ -115,6 +127,7 @@ async def create_session(payload: SessionRequest, response: Response):
             "created_at": datetime.now(timezone.utc).isoformat(),
         })
 
+    session_token = uuid.uuid4().hex
     expires_at = datetime.now(timezone.utc) + timedelta(days=7)
     await db.user_sessions.insert_one({
         "user_id": user_id,
@@ -132,7 +145,7 @@ async def create_session(payload: SessionRequest, response: Response):
         path="/",
         max_age=7 * 24 * 60 * 60,
     )
-    return {"user_id": user_id, "email": email, "name": name, "picture": picture}
+    return {"user_id": user_id, "email": email, "name": name, "picture": picture, "session_token": session_token}
 
 
 @api_router.get("/auth/me")

@@ -1,6 +1,7 @@
 import React from "react";
 import "./App.css";
-import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
+import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { GoogleOAuthProvider } from "@react-oauth/google";
 import { ThemeProvider } from "./context/ThemeContext";
 import { AuthProvider } from "./context/AuthContext";
 import { Toaster } from "./components/ui/sonner";
@@ -10,14 +11,10 @@ import MovieDetail from "./pages/MovieDetail";
 import Search from "./pages/Search";
 import Watchlist from "./pages/Watchlist";
 import Settings from "./pages/Settings";
-import AuthCallback from "./pages/AuthCallback";
 
-function AppRouter() {
-  const location = useLocation();
-  // Detect session_id during render (before useEffect race conditions)
-  if (location.hash?.includes("session_id=")) {
-    return <AuthCallback />;
-  }
+const GOOGLE_CLIENT_ID = process.env.REACT_APP_GOOGLE_CLIENT_ID;
+
+function AppRoutes() {
   return (
     <>
       <Navbar />
@@ -36,14 +33,16 @@ function AppRouter() {
 function App() {
   return (
     <div className="App">
-      <ThemeProvider>
-        <AuthProvider>
-          <BrowserRouter>
-            <AppRouter />
-            <Toaster position="bottom-right" />
-          </BrowserRouter>
-        </AuthProvider>
-      </ThemeProvider>
+      <GoogleOAuthProvider clientId={GOOGLE_CLIENT_ID}>
+        <ThemeProvider>
+          <AuthProvider>
+            <BrowserRouter>
+              <AppRoutes />
+              <Toaster position="bottom-right" />
+            </BrowserRouter>
+          </AuthProvider>
+        </ThemeProvider>
+      </GoogleOAuthProvider>
     </div>
   );
 }
